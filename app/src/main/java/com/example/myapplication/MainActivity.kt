@@ -1030,7 +1030,7 @@ class MainActivity : AppCompatActivity() {
                 isClose(ratio, -1.6667f) -> "-5π/3"
                 isClose(ratio, 1.75f) -> "7π/4"
                 isClose(ratio, -1.75f) -> "-7π/4"
-                else -> String.format("%.2fπ", ratio)
+                else -> String.format(java.util.Locale.US, "%.2fπ", ratio)
             }
         }
 
@@ -1058,11 +1058,15 @@ class MainActivity : AppCompatActivity() {
             dialog.dismiss()
         }
 
-        // При закрытии диалога вставляем функцию
+        // === ИСПРАВЛЕНИЕ ЗДЕСЬ ===
         dialog.setOnDismissListener {
-            // Если выбраны градусы, добавляем значок °. Парсер САМ переведет это в радианы!
-            val suffix = if (isDegree) "°" else ""
-            insertFunction("$funcName(${angleDegrees.toInt()}$suffix)")
+            // Если градусы: вставляем "30°". Если радианы: вставляем "π/6" через функцию formatRadians
+            val valueToInsert = if (isDegree) {
+                "${angleDegrees.toInt()}°"
+            } else {
+                formatRadians(angleDegrees)
+            }
+            insertFunction("$funcName($valueToInsert)")
         }
 
         dialog.show()

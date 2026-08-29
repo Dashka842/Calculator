@@ -1,6 +1,7 @@
 package com.example.myapplication
 
 import kotlin.math.*
+import java.util.Locale
 
 class CalculatorEngine {
 
@@ -8,6 +9,7 @@ class CalculatorEngine {
         if (expr.isEmpty()) return 0.0
 
         val sanitized = expr
+            .replace(",", ".") // === ИСПРАВЛЕНИЕ 1: Поддержка запятой как десятичного разделителя ===
             .replace("×", "*")
             .replace("÷", "/")
             .replace("−", "-")
@@ -109,8 +111,9 @@ class CalculatorEngine {
                 var numStr = ""
                 var isDegree = false
 
-                while (pos < s.length && (s[pos].isDigit() || s[pos] == '.')) {
-                    numStr += s[pos]
+                // Собираем число, поддерживая и точку, и запятую
+                while (pos < s.length && (s[pos].isDigit() || s[pos] == '.' || s[pos] == ',')) {
+                    numStr += if (s[pos] == ',') '.' else s[pos]
                     pos++
                 }
 
@@ -124,6 +127,17 @@ class CalculatorEngine {
                     if (isDegree) {
                         value = value * Math.PI / 180.0
                     }
+
+                    // === ИСПРАВЛЕНИЕ 2: Неявное умножение числа на π или e ===
+                    // Например: 2π превратится в 2 * Math.PI
+                    if (pos < s.length && s[pos] == 'π') {
+                        pos++
+                        value *= Math.PI
+                    } else if (pos < s.length && s[pos] == 'e' && (pos + 1 >= s.length || !s[pos + 1].isLetter())) {
+                        pos++
+                        value *= Math.E
+                    }
+
                     return value
                 }
 
@@ -146,10 +160,9 @@ class CalculatorEngine {
                     "tan" -> tan(arg)
                     "cot" -> if (tan(arg) != 0.0) 1.0 / tan(arg) else Double.NaN
 
-                    // === ПРОВЕРКА ДИАПАЗОНА ДЛЯ АРКФУНКЦИЙ ===
                     "arcsin" -> if (arg in -1.0..1.0) asin(arg) else Double.NaN
                     "arccos" -> if (arg in -1.0..1.0) acos(arg) else Double.NaN
-                    "arctan" -> atan(arg) // диапазон не ограничен
+                    "arctan" -> atan(arg)
                     "arccot" -> if (atan(arg) != 0.0) PI / 2.0 - atan(arg) else Double.NaN
 
                     "sinh" -> sinh(arg)
@@ -157,12 +170,11 @@ class CalculatorEngine {
                     "tanh" -> tanh(arg)
                     "coth" -> if (tanh(arg) != 0.0) 1.0 / tanh(arg) else Double.NaN
 
-                    // === ПРОВЕРКА ДИАПАЗОНА ДЛЯ ЛОГАРИФМОВ И КОРНЯ ===
                     "log" -> if (arg > 0) log10(arg) else Double.NaN
                     "ln" -> if (arg > 0) ln(arg) else Double.NaN
                     "√" -> if (arg >= 0) sqrt(arg) else Double.NaN
                     "abs" -> abs(arg)
-                    "exp" -> exp(arg) // e^x
+                    "exp" -> exp(arg)
 
                     else -> Double.NaN
                 }
@@ -191,13 +203,17 @@ class CalculatorEngine {
     fun formatResult(value: Double): String {
         if (value.isNaN()) return "Ошибка"
         if (value.isInfinite()) return "∞"
+
         if (Math.abs(value) > 1e15 || (Math.abs(value) < 1e-10 && value != 0.0)) {
-            return String.format("%.6e", value)
+            // === ИСПРАВЛЕНИЕ: Добавлен Locale.US ===
+            return String.format(Locale.US, "%.6e", value)
         }
+
         return if (value == value.toLong().toDouble()) {
             value.toLong().toString()
         } else {
-            String.format("%.8f", value).trimEnd('0').trimEnd('.')
+            // === ИСПРАВЛЕНИЕ: Добавлен Locale.US ===
+            String.format(Locale.US, "%.8f", value).trimEnd('0').trimEnd('.')
         }
     }
 
@@ -207,7 +223,7 @@ class CalculatorEngine {
 
     private fun isValidExpression(expr: String): Boolean {
         if (expr.isEmpty()) return true
-        if (expr.first() in listOf('+', '×', '÷', '.', '^', '!', ')', '°')) return false
+        if (expr.first() in listOf('+', '×', '÷', '.', ',', '^', '!', ')', '°')) return false
 
         var bracketBalance = 0
         val validFuncs = listOf("arcsin", "arccos", "arctan", "arccot", "sinh", "cosh", "tanh", "coth", "sin", "cos", "tan", "cot", "log", "ln", "√", "abs", "exp", "fact", "π")
@@ -215,9 +231,8 @@ class CalculatorEngine {
         for (f in validFuncs.sortedByDescending { it.length }) {
             tempExpr = tempExpr.replace(f, "1")
         }
-        if (tempExpr.any { it.isLetter() && it != 'e' }) return false
+        if (tempExpr.any { it.isLetter() && it != 'e' && it != 'π' }) return false
 
-        // Функции, которые МОГУТ принимать градусы
         val trigFunctions = listOf("sin", "cos", "tan", "cot", "sinh", "cosh", "tanh", "coth")
 
         for (i in 0 until expr.length) {
@@ -229,7 +244,6 @@ class CalculatorEngine {
             if (current == ')') bracketBalance--
             if (bracketBalance < 0) return false
 
-            // === НОВАЯ ПРОВЕРКА: ° не может стоять перед ) если функция не тригонометрическая ===
             if (current == ')' && prev == '°') {
                 var j = i - 2
                 while (j >= 0 && expr[j] != '(') j--
@@ -240,18 +254,18 @@ class CalculatorEngine {
             }
 
             if (current == '!') {
-                if (prev in listOf('!', '+', '−', '×', '÷', '^', '(', '.', '°', '-', '*', '/')) return false
-                if (next in listOf('!', '.', '°', 'π', 'e') || next.isDigit()) return false
+                if (prev in listOf('!', '+', '−', '×', '÷', '^', '(', '.', ',', '°', '-', '*', '/')) return false
+                if (next in listOf('!', '.', ',', '°', 'π', 'e') || next.isDigit()) return false
             }
 
             if (current == '°') {
-                if (prev in listOf('°', '+', '−', '×', '÷', '^', '(', '.', '!', '-', '*', '/')) return false
-                if (next in listOf('°', '^', '!', '.', 'π', 'e') || next.isDigit()) return false
+                if (prev in listOf('°', '+', '−', '×', '÷', '^', '(', '.', ',', '!', '-', '*', '/')) return false
+                if (next in listOf('°', '^', '!', '.', ',', 'π', 'e') || next.isDigit()) return false
             }
 
             if (current == '^') {
-                if (prev in listOf('^', '(', '+', '−', '×', '÷', '.', '!', '-', '*', '/')) return false
-                if (next in listOf('^', ')', '°', '!', 'π', 'e', '.', '+', '−', '×', '÷', '-', '*', '/')) return false
+                if (prev in listOf('^', '(', '+', '−', '×', '÷', '.', ',', '!', '-', '*', '/')) return false
+                if (next in listOf('^', ')', '°', '!', 'π', 'e', '.', ',', '+', '−', '×', '÷', '-', '*', '/')) return false
             }
 
             if (current in listOf('+', '−', '×', '÷', '*', '/')) {
@@ -264,13 +278,17 @@ class CalculatorEngine {
             if (current == ')' && prev in listOf('+', '−', '×', '÷', '*', '/', '(')) return false
 
             if (current == '.' && next == '.') return false
+            if (current == ',' && next == ',') return false
+            if (current == '.' && next == ',') return false
+            if (current == ',' && next == '.') return false
         }
 
         val parts = expr.split(Regex("[+\\-−×÷^!()* /]"))
         for (part in parts) {
             if (part.isEmpty()) continue
-            if (part.startsWith("0") && part.length > 1 && part[1] != '.') return false
-            if (part.count { it == '.' } > 1) return false
+            val cleanPart = part.replace(',', '.') // Проверяем с учетом замены запятой на точку
+            if (cleanPart.startsWith("0") && cleanPart.length > 1 && cleanPart[1] != '.') return false
+            if (cleanPart.count { it == '.' } > 1) return false
         }
 
         return true

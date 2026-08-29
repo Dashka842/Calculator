@@ -15,7 +15,8 @@ class ExpressionState {
         private set
 
     fun setExpression(newExpression: String) {
-        expression = newExpression
+        // === ИСПРАВЛЕНИЕ: Принудительно меняем все запятые на точки ===
+        expression = newExpression.replace(',', '.')
     }
 
     fun insertAtCursor(text: String, cursorPos: Int): Pair<String, Int> {
