@@ -125,8 +125,8 @@ class MainActivity : AppCompatActivity() {
             if (advancedPopup == null) {
                 val popupView = layoutInflater.inflate(R.layout.popup_advanced_functions, null)
 
-                val page1 = popupView.findViewById<android.widget.GridLayout>(R.id.page1)
-                val page2 = popupView.findViewById<android.widget.GridLayout>(R.id.page2)
+                val page1 = popupView.findViewById<android.view.View>(R.id.page1)
+                val page2 = popupView.findViewById<android.view.View>(R.id.page2)
                 val btnNext = popupView.findViewById<Button>(R.id.btnNextPage)
                 val btnPrev = popupView.findViewById<Button>(R.id.btnPrevPage)
 
@@ -242,7 +242,17 @@ class MainActivity : AppCompatActivity() {
                 popupView.findViewById<Button>(R.id.popupE).setOnClickListener { insertText("e"); advancedPopup?.dismiss() }
             }
 
-            advancedPopup?.showAsDropDown(btnAdvancedToggle, 0, -500)
+            // Умное позиционирование в зависимости от ориентации экрана
+            val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            if (isLandscape) {
+                // В горизонтальном режиме: панель появляется над кнопкой f(x)
+                // Смещение -200 по Y (вверх) и -50 по X (чуть влево)
+                advancedPopup?.showAsDropDown(btnAdvancedToggle, 100, -1000)
+            } else {
+                // В портретном режиме: панель появляется над кнопкой
+                // Смещение -500 по Y (вверх)
+                advancedPopup?.showAsDropDown(btnAdvancedToggle, 0, -500)
+            }
         }
 
         // Кнопка возведения в степень (иконка ^)
@@ -317,6 +327,9 @@ class MainActivity : AppCompatActivity() {
         tvHistoryArrow.setOnClickListener { onHistoryClick() }
 
         updateDisplays()
+
+        findViewById<Button>(R.id.btnAns).isEnabled = false
+        findViewById<Button>(R.id.btnAns).alpha = 0.5f
     }
 
     // ==========================================

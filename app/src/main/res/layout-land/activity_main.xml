@@ -4,343 +4,232 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="horizontal"
-    android:background="@drawable/gradient_background"
-    android:padding="4dp">
+    android:background="#1E1E1E"
+    android:padding="8dp">
 
-    <!-- ЛЕВАЯ ЧАСТЬ: Дисплей и доп. кнопки -->
+    <!-- ЛЕВАЯ ЧАСТЬ: Дисплей и доп. кнопки (УВЕЛИЧЕН ВЕС до 1.5) -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1"
+        android:layout_weight="1.5"
         android:orientation="vertical"
         android:padding="8dp">
 
-        <!-- Заголовок "Калькулятор" в левом верхнем углу -->
-        <TextView
-            android:id="@+id/tvTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Калькулятор"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:layout_gravity="start"
-            android:layout_marginBottom="8dp"/>
-
-        <!-- Поле ввода выражения -->
-        <EditText
-            android:id="@+id/etInput"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:background="@drawable/edittext_bg"
-            android:gravity="top|start"
-            android:inputType="none"
-            android:cursorVisible="true"
-            android:textColor="#000000"
-            android:textSize="24sp"
-            android:padding="8dp"
-            android:maxLines="10"
-            android:scrollbars="vertical"
-            android:importantForAutofill="no"/>
-
-        <!-- Нижняя панель: f(x), Степень, Удаление -->
+        <!-- Заголовок и настройки (теперь слева вместе) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginTop="8dp">
+            android:gravity="start|center_vertical"
+            android:layout_marginBottom="8dp">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnFx"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="60dp"
-                android:layout_weight="1"
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Калькулятор"
+                android:textColor="#AAAAAA"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <!-- Значок настроек: прижат к тексту и покрашен в серый -->
+            <TextView
+                android:id="@+id/btnSettings"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="8dp"
+                android:gravity="center"
+                android:text="⚙"
+                android:textColor="#AAAAAA"
+                android:textSize="18sp"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackgroundBorderless" />
+        </LinearLayout>
+
+        <!-- Область дисплея -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="end|bottom"
+            android:layout_marginBottom="12dp">
+
+            <!-- Выражение + стрелка истории -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="end|center_vertical">
+
+                <EditText
+                    android:id="@+id/tvExpression"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:gravity="end|bottom"
+                    android:textColor="#FFFFFF"
+                    android:textSize="36sp"
+                    android:textStyle="bold"
+                    android:maxLines="4"
+                    android:scrollbars="vertical"
+                    android:fadeScrollbars="false"
+                    android:background="@android:color/transparent"
+                    android:cursorVisible="true"
+                    android:textIsSelectable="true"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:inputType="none" />
+
+                <TextView
+                    android:id="@+id/tvHistoryArrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="↩"
+                    android:textColor="#FF9500"
+                    android:textSize="32sp"
+                    android:visibility="gone"
+                    android:paddingStart="12dp"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </LinearLayout>
+
+            <!-- Предварительный ответ -->
+            <TextView
+                android:id="@+id/tvDisplay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:text="0"
+                android:textColor="#888888"
+                android:textSize="28sp"
+                android:maxLines="1"
+                android:layout_marginTop="4dp" />
+        </LinearLayout>
+
+        <!-- Нижняя панель: f(x), Степень, Градус, Удаление -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/btnAdvancedToggle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:text="f(x)"
-                android:textColor="#FF9800"
-                app:strokeColor="#FF9800"
-                android:layout_marginEnd="4dp"/>
+                android:textColor="#FF9500"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:padding="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackgroundBorderless" />
 
-            <com.google.android.material.button.MaterialButton
+            <TextView
                 android:id="@+id/btnPower"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="60dp"
-                android:layout_weight="1"
-                android:text="x^y"
-                android:textColor="#FF9800"
-                app:strokeColor="#FF9800"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="^"
+                android:textColor="#FF9500"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:padding="8dp"
                 android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"/>
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackgroundBorderless" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnBackspace"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            <TextView
+                android:id="@+id/btnDegree"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="°"
+                android:textColor="#FF9500"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:padding="8dp"
+                android:layout_marginStart="4dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:visibility="gone"
+                android:background="?attr/selectableItemBackgroundBorderless" />
+
+            <TextView
+                android:id="@+id/btnBackSmall"
                 android:layout_width="0dp"
-                android:layout_height="60dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:gravity="end"
                 android:text="⌫"
-                android:textColor="#FF9800"
-                app:strokeColor="#FF9800"
-                android:layout_marginStart="4dp"/>
+                android:textColor="#FF9500"
+                android:textSize="32sp"
+                android:padding="8dp"
+                android:clickable="true"
+                android:focusable="true" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- ПРАВАЯ ЧАСТЬ: Кнопки (точно такие же, как в портретном режиме) -->
+    <!-- ПРАВАЯ ЧАСТЬ: Кнопки (УМЕНЬШЕН ВЕС до 1, чтобы занимать меньше места) -->
     <GridLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1.5"
+        android:layout_weight="1"
         android:columnCount="4"
         android:rowCount="5"
         android:alignmentMode="alignMargins"
         android:padding="4dp">
 
         <!-- Ряд 1 -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnClear"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        <Button android:id="@+id/btnClear" style="@style/CalcButtonGray" android:text="C" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="22sp" />
+        <Button android:id="@+id/btnBracket" style="@style/CalcButtonGray" android:text="()" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="22sp" />
+        <Button
+            android:id="@+id/btnAns"
+            style="@style/CalcButtonGray"
+            android:text="ANS"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_columnWeight="1"
             android:layout_rowWeight="1"
-            android:text="C"
-            android:textColor="#FF9800"
-            app:strokeColor="#FF9800"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnOpenParen"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="("
-            android:textColor="#FF9800"
-            app:strokeColor="#FF9800"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCloseParen"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text=")"
-            android:textColor="#FF9800"
-            app:strokeColor="#FF9800"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDivide"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="÷"
-            android:backgroundTint="#FFCC80"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
+            android:layout_margin="4dp"
+            android:textSize="8sp"
+            android:enabled="false"
+            android:alpha="0.5" />
+        <Button android:id="@+id/btnDiv" style="@style/CalcButtonOrange" android:text="÷" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
 
         <!-- Ряд 2 -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn7"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="7"
-            android:backgroundTint="#FFFFFF"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn8"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="8"
-            android:backgroundTint="#FFFFFF"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn9"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="9"
-            android:backgroundTint="#FFFFFF"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnMultiply"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="×"
-            android:backgroundTint="#FFCC80"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
+        <Button android:id="@+id/btn7" style="@style/CalcButton" android:text="7" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
+        <Button android:id="@+id/btn8" style="@style/CalcButton" android:text="8" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
+        <Button android:id="@+id/btn9" style="@style/CalcButton" android:text="9" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
+        <Button android:id="@+id/btnMul" style="@style/CalcButtonOrange" android:text="×" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
 
         <!-- Ряд 3 -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn4"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="4"
-            android:backgroundTint="#FFFFFF"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn5"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="5"
-            android:backgroundTint="#FFFFFF"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn6"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="6"
-            android:backgroundTint="#FFFFFF"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSubtract"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="-"
-            android:backgroundTint="#FFCC80"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
+        <Button android:id="@+id/btn4" style="@style/CalcButton" android:text="4" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
+        <Button android:id="@+id/btn5" style="@style/CalcButton" android:text="5" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
+        <Button android:id="@+id/btn6" style="@style/CalcButton" android:text="6" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
+        <Button android:id="@+id/btnSub" style="@style/CalcButtonOrange" android:text="−" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
 
         <!-- Ряд 4 -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn1"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="1"
-            android:backgroundTint="#FFFFFF"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn2"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="2"
-            android:backgroundTint="#FFFFFF"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn3"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="3"
-            android:backgroundTint="#FFFFFF"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAdd"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="+"
-            android:backgroundTint="#FFCC80"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
+        <Button android:id="@+id/btn1" style="@style/CalcButton" android:text="1" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
+        <Button android:id="@+id/btn2" style="@style/CalcButton" android:text="2" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
+        <Button android:id="@+id/btn3" style="@style/CalcButton" android:text="3" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
+        <Button android:id="@+id/btnAdd" style="@style/CalcButtonOrange" android:text="+" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
 
         <!-- Ряд 5 -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAns"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="Ans"
-            android:backgroundTint="#E0E0E0"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
+        <Button
             android:id="@+id/btn0"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
+            style="@style/CalcButton"
             android:text="0"
-            android:backgroundTint="#FFFFFF"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDot"
-            style="@style/Widget.MaterialComponents.Button"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_columnWeight="1"
+            android:layout_columnWeight="2"
+            android:layout_columnSpan="2"
             android:layout_rowWeight="1"
-            android:text="."
-            android:backgroundTint="#FFFFFF"
-            android:textColor="#000000"
-            android:layout_margin="4dp"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnEquals"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_columnWeight="1"
-            android:layout_rowWeight="1"
-            android:text="="
-            android:backgroundTint="#FF9800"
-            android:textColor="#FFFFFF"
-            android:layout_margin="4dp"/>
+            android:layout_margin="4dp"
+            android:textSize="24sp" />
+        <Button android:id="@+id/btnDot" style="@style/CalcButton" android:text="." android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
+        <Button android:id="@+id/btnEqual" style="@style/CalcButtonOrange" android:text="=" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="4dp" android:textSize="24sp" />
 
     </GridLayout>
 </LinearLayout>
