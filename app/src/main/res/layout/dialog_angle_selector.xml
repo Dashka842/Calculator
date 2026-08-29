@@ -4,7 +4,6 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@drawable/popup_bg"
     android:padding="24dp"
     android:gravity="center_horizontal">
 
@@ -41,7 +40,6 @@
             android:layout_weight="1"
             android:text="DEG"
             android:textSize="18sp"
-            android:background="@drawable/popup_button_bg"
             app:backgroundTint="@null"
             android:textColor="#FFFFFF"
             android:layout_marginEnd="10dp" />
@@ -53,7 +51,6 @@
             android:layout_weight="1"
             android:text="OK"
             android:textSize="18sp"
-            android:background="@drawable/popup_button_bg"
             app:backgroundTint="@null"
             android:textColor="#FFFFFF"
             android:textStyle="bold"

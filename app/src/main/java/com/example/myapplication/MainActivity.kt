@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.MotionEvent
-import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
@@ -16,6 +15,11 @@ import android.content.Context
 import android.content.ClipboardManager
 import android.content.ClipData
 import androidx.core.content.ContextCompat
+import android.view.ViewGroup
+import android.graphics.Color
+import android.view.View
+import android.widget.ScrollView
+import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : AppCompatActivity() {
 
@@ -122,23 +126,63 @@ class MainActivity : AppCompatActivity() {
 
         val btnAdvancedToggle = findViewById<TextView>(R.id.btnAdvancedToggle)
         btnAdvancedToggle.setOnClickListener {
-            if (advancedPopup == null) {
-                val popupView = layoutInflater.inflate(R.layout.popup_advanced_functions, null)
+            val popupView = layoutInflater.inflate(R.layout.popup_advanced_functions, null)
 
-                val page1 = popupView.findViewById<android.view.View>(R.id.page1)
-                val page2 = popupView.findViewById<android.view.View>(R.id.page2)
-                val btnNext = popupView.findViewById<Button>(R.id.btnNextPage)
-                val btnPrev = popupView.findViewById<Button>(R.id.btnPrevPage)
+            // === ПРИМЕНЕНИЕ ТЕМЫ К POPUP (ИСПРАВЛЕННЫЙ ВАРИАНТ) ===
+            val currentThemeId = getSharedPreferences("app_prefs", MODE_PRIVATE).getString("selected_theme", "dark_orange") ?: "dark_orange"
+            val theme = ThemeManager.getThemeById(currentThemeId)
 
-                advancedPopup = android.widget.PopupWindow(
-                    popupView,
-                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-                    true
-                )
-                advancedPopup?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
-                advancedPopup?.isOutsideTouchable = true
-                advancedPopup?.isFocusable = true
+            // 1. ЗАКРУГЛЁННЫЙ ФОН ДЛЯ САМОГО VIEW (вместо setBackgroundColor)
+            val popupRoundedBg = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = 24f * resources.displayMetrics.density // Чуть больше для красоты
+                setColor(theme.popupBgColor)
+            }
+            popupView.background = popupRoundedBg
+
+            // Красим заголовок "Дополнительные функции"
+            popupView.findViewById<android.widget.TextView?>(R.id.tvPopupTitle)?.let { title ->
+                title.setTextColor(if (theme.isDark) android.graphics.Color.WHITE else android.graphics.Color.parseColor("#1C1C1E"))
+            }
+
+            val popupBtnIds = listOf(
+                R.id.popupX2, R.id.popupX3, R.id.popupFact, R.id.popupSqrt, R.id.popupSin, R.id.popupCos, R.id.popupTan, R.id.popupLog, R.id.popupPi,
+                R.id.popupAsin, R.id.popupAcos, R.id.popupAtan, R.id.popupSinh, R.id.popupCosh, R.id.popupTanh, R.id.popupAbs, R.id.popupEx, R.id.popupE,
+                R.id.btnPrevPage, R.id.btnNextPage
+            )
+
+            popupBtnIds.forEach { id ->
+                popupView.findViewById<Button?>(id)?.let { btn ->
+                    val drawable = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                        cornerRadius = 16f
+                        setColor(theme.popupBtnColor)
+                    }
+                    btn.background = drawable
+                    btn.setTextColor(theme.popupBtnTextColor)
+                }
+            }
+            // ========================================================
+
+            val page1 = popupView.findViewById<android.view.View>(R.id.page1)
+            val page2 = popupView.findViewById<android.view.View>(R.id.page2)
+            val btnNext = popupView.findViewById<Button>(R.id.btnNextPage)
+            val btnPrev = popupView.findViewById<Button>(R.id.btnPrevPage)
+
+            advancedPopup = android.widget.PopupWindow(
+                popupView,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                true
+            )
+
+            // 2. Фон самого PopupWindow делаем полностью прозрачным, чтобы он не мешал нашим углам
+            advancedPopup?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+
+            advancedPopup?.isOutsideTouchable = true
+            advancedPopup?.isFocusable = true
+
+            // ... (далее идёт твой код переключения страниц и обработчиков кнопок, его менять не нужно) ...
 
                 // Переключение страниц
                 btnNext.setOnClickListener {
@@ -240,7 +284,7 @@ class MainActivity : AppCompatActivity() {
                 popupView.findViewById<Button>(R.id.popupAbs).setOnClickListener { insertFunction("abs("); advancedPopup?.dismiss() }
                 popupView.findViewById<Button>(R.id.popupEx).setOnClickListener { insertFunction("exp("); advancedPopup?.dismiss() }
                 popupView.findViewById<Button>(R.id.popupE).setOnClickListener { insertText("e"); advancedPopup?.dismiss() }
-            }
+
 
             // Умное позиционирование в зависимости от ориентации экрана
             val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
@@ -297,8 +341,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Шестеренка настроек
-        findViewById<TextView>(R.id.btnSettings).setOnClickListener {
-            Toast.makeText(this, "Настройки в разработке!", Toast.LENGTH_SHORT).show()
+        findViewById<android.widget.TextView>(R.id.btnSettings).setOnClickListener {
+            showThemeSettings()
         }
 
         // Кнопки операторов
@@ -330,6 +374,11 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btnAns).isEnabled = false
         findViewById<Button>(R.id.btnAns).alpha = 0.5f
+        updateDisplays()
+
+        // Применяем сохраненную тему при запуске
+        val savedThemeId = getSharedPreferences("app_prefs", MODE_PRIVATE).getString("selected_theme", "dark_orange") ?: "dark_orange"
+        applyTheme(ThemeManager.getThemeById(savedThemeId))
     }
 
     // ==========================================
@@ -984,7 +1033,13 @@ class MainActivity : AppCompatActivity() {
     private fun showAngleSelector(funcName: String) {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(R.layout.dialog_angle_selector)
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        // Закруглённый фон
+        val dialogBg = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 20f * resources.displayMetrics.density
+            setColor(android.graphics.Color.TRANSPARENT)
+        }
+        dialog.window?.setBackgroundDrawable(dialogBg)
 
         val tvAngle = dialog.findViewById<TextView>(R.id.tvAngleValue)
         val angleCircle = dialog.findViewById<AngleCircleView>(R.id.angleCircle)
@@ -1068,6 +1123,22 @@ class MainActivity : AppCompatActivity() {
             }
             insertFunction("$funcName($valueToInsert)")
         }
+        // === ПРИМЕНЕНИЕ ТЕМЫ К ДИАЛОГУ ГРАДУСОВ ===
+        val currentThemeId = getSharedPreferences("app_prefs", MODE_PRIVATE).getString("selected_theme", "dark_orange") ?: "dark_orange"
+        val theme = ThemeManager.getThemeById(currentThemeId)
+
+        // Красим корневой View диалога (это надёжнее, чем window.setBackgroundDrawable)
+        dialog.findViewById<View>(android.R.id.content)?.setBackgroundColor(theme.popupBgColor)
+
+        // Текст угла
+        tvAngle.setTextColor(theme.opBtnColor)
+
+        // Кнопки
+        btnMode.backgroundTintList = android.content.res.ColorStateList.valueOf(theme.popupBtnColor)
+        btnMode.setTextColor(theme.popupBtnTextColor)
+        btnConfirm.backgroundTintList = android.content.res.ColorStateList.valueOf(theme.popupBtnColor)
+        btnConfirm.setTextColor(theme.popupBtnTextColor)
+        // ==========================================
 
         dialog.show()
     }
@@ -1075,8 +1146,17 @@ class MainActivity : AppCompatActivity() {
     private fun showPiDialog() {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(R.layout.dialog_pi)
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        // Закруглённый фон для всего окна
+        val dialogBg = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 20f * resources.displayMetrics.density // Масштабируем под плотность экрана
+            setColor(android.graphics.Color.TRANSPARENT)
+        }
+        dialog.window?.setBackgroundDrawable(dialogBg)
 
+        val piDialogRoot = dialog.findViewById<View>(R.id.piDialogRoot)
+        val tvPiTitle = dialog.findViewById<TextView>(R.id.tvPiTitle)
+        val piScrollView = dialog.findViewById<ScrollView>(R.id.piScrollView)
         val tvPiValue = dialog.findViewById<TextView>(R.id.tvPiValue)
         val btnCopyPi = dialog.findViewById<Button>(R.id.btnCopyPi)
 
@@ -1093,6 +1173,32 @@ class MainActivity : AppCompatActivity() {
             dialog.dismiss()
         }
 
+        // === ПРИМЕНЕНИЕ ТЕМЫ К ДИАЛОГУ ПИ ===
+        val currentThemeId = getSharedPreferences("app_prefs", MODE_PRIVATE).getString("selected_theme", "dark_orange") ?: "dark_orange"
+        val theme = ThemeManager.getThemeById(currentThemeId)
+
+        // 1. Фон всего диалога
+        piDialogRoot?.setBackgroundColor(theme.popupBgColor)
+
+        // 2. Заголовок (всегда контрастный: белый на тёмных, тёмный на светлых)
+        tvPiTitle.setTextColor(if (theme.isDark) android.graphics.Color.WHITE else android.graphics.Color.parseColor("#1C1C1E"))
+
+        // 3. Фон области с числом (делаем скруглённые углы, как у edittext_bg)
+        val scrollBg = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 16f // Радиус скругления
+            setColor(theme.numBtnColor) // Используем цвет кнопок с цифрами для контраста
+        }
+        piScrollView.setBackground(scrollBg)
+
+        // 4. Цвет самого текста числа Пи
+        tvPiValue.setTextColor(theme.textColor)
+
+        // 5. Кнопка "Копировать"
+        btnCopyPi.backgroundTintList = android.content.res.ColorStateList.valueOf(theme.opBtnColor)
+        btnCopyPi.setTextColor(theme.opBtnTextColor)
+        // ==========================================
+
         dialog.show()
     }
 
@@ -1103,5 +1209,165 @@ class MainActivity : AppCompatActivity() {
             if (expr[cursor - 1] == '°' && expr[cursor] == ')') return true
         }
         return false
+    }
+    private fun applyTheme(theme: AppTheme) {
+        // 1. Главный фон
+        val rootView = findViewById<View>(R.id.rootLayout)
+            ?: (window.decorView.findViewById<View>(android.R.id.content) as? android.view.ViewGroup)?.getChildAt(0)
+
+        rootView?.setBackgroundColor(theme.backgroundColor)
+
+        // 2. Тексты (используем View и findViewById без приведения типа)
+        tvExpression.setTextColor(theme.textColor)
+        tvDisplay.setTextColor(theme.subTextColor)
+        findViewById<View>(R.id.tvTitle)?.let {
+            if (it is android.widget.TextView) it.setTextColor(theme.subTextColor)
+        }
+        tvHistoryArrow.setTextColor(theme.opBtnColor)
+
+        // Вспомогательная функция для стилизации кнопок
+        fun styleButton(id: Int, bgColor: Int, textColor: Int) {
+            findViewById<View>(id)?.let { view ->
+                // Устанавливаем цвет фона (работает для Button и MaterialButton)
+                if (view is android.widget.Button) {
+                    view.backgroundTintList = android.content.res.ColorStateList.valueOf(bgColor)
+                    view.setTextColor(textColor)
+                }
+            }
+        }
+
+        fun styleTextButton(id: Int, textColor: Int) {
+            findViewById<View>(id)?.let { view ->
+                // Проверяем, является ли view TextView или его наследником
+                if (view is android.widget.TextView) {
+                    view.setTextColor(textColor)
+                }
+            }
+        }
+
+        // 3. Применяем цвета к группам кнопок
+        listOf(R.id.btn0, R.id.btn1, R.id.btn2, R.id.btn3, R.id.btn4,
+            R.id.btn5, R.id.btn6, R.id.btn7, R.id.btn8, R.id.btn9, R.id.btnDot).forEach {
+            styleButton(it, theme.numBtnColor, theme.numBtnTextColor)
+        }
+
+        listOf(R.id.btnAdd, R.id.btnSub, R.id.btnMul, R.id.btnDiv, R.id.btnEqual, R.id.btnPower).forEach {
+            styleButton(it, theme.opBtnColor, theme.opBtnTextColor)
+        }
+
+        listOf(R.id.btnClear, R.id.btnBracket, R.id.btnAns).forEach {
+            styleButton(it, theme.funcBtnColor, theme.funcBtnTextColor)
+        }
+
+        styleTextButton(R.id.btnBackSmall, theme.opBtnColor)
+        styleTextButton(R.id.btnAdvancedToggle, theme.opBtnColor)
+        styleTextButton(R.id.btnDegree, theme.opBtnColor)
+        styleTextButton(R.id.btnSettings, theme.subTextColor)
+        styleTextButton(R.id.btnPower, theme.opBtnColor)
+
+        // 4. Сохраняем выбор пользователя
+        getSharedPreferences("app_prefs", MODE_PRIVATE).edit().putString("selected_theme", theme.id).apply()
+
+        // 5. Красим статус-бар (ПРОСТОЙ И НАДЁЖНЫЙ СПОСОБ)
+        if (theme.isDark) {
+            // Тёмная тема — статус-бар в цвет фона
+            window.statusBarColor = theme.backgroundColor
+            // БЕЛЫЕ иконки на тёмном фоне
+            WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
+        } else {
+            // Светлая тема — статус-бар чуть темнее фона
+            val darkerBg = darkenColor(theme.backgroundColor, 0.15f)
+            window.statusBarColor = darkerBg
+            // ТЁМНЫЕ иконки на светлом фоне
+            WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = true
+        }
+
+        // Применяем тему сразу после изменения
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+    }
+
+    private fun showThemeSettings() {
+        val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
+        val currentThemeId = prefs.getString("selected_theme", "dark_orange") ?: "dark_orange"
+        val currentTheme = ThemeManager.getThemeById(currentThemeId)
+
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(R.layout.dialog_theme_selector)
+        // Закруглённый фон
+        val dialogBg = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 20f * resources.displayMetrics.density
+            setColor(android.graphics.Color.TRANSPARENT)
+        }
+        dialog.window?.setBackgroundDrawable(dialogBg)
+
+        // Красим фон диалога
+        dialog.findViewById<View>(R.id.dialogRoot)?.setBackgroundColor(currentTheme.popupBgColor)
+
+        // Заголовок и подзаголовок
+        val titleColor = if (currentTheme.isDark) android.graphics.Color.WHITE else android.graphics.Color.parseColor("#1C1C1E")
+        val subtitleColor = if (currentTheme.isDark) android.graphics.Color.parseColor("#AAAAAA") else android.graphics.Color.parseColor("#8E8E93")
+
+        dialog.findViewById<android.widget.TextView>(R.id.dialogTitle)?.setTextColor(titleColor)
+        dialog.findViewById<android.widget.TextView>(R.id.dialogSubtitle)?.setTextColor(subtitleColor)
+        dialog.findViewById<android.widget.TextView>(R.id.darkSectionTitle)?.setTextColor(subtitleColor)
+        dialog.findViewById<android.widget.TextView>(R.id.lightSectionTitle)?.setTextColor(subtitleColor)
+
+        val darkGrid = dialog.findViewById<android.widget.GridLayout>(R.id.darkThemesGrid)
+        val lightGrid = dialog.findViewById<android.widget.GridLayout>(R.id.lightThemesGrid)
+
+        // Создаём свотч для каждой темы
+        fun createThemeSwatch(theme: AppTheme, container: android.widget.GridLayout) {
+            val itemView = layoutInflater.inflate(R.layout.item_theme_circle, container, false)
+
+            // Фон круга
+            itemView.findViewById<View>(R.id.circleBg).setBackgroundColor(theme.backgroundColor)
+
+            // Мини-превью внутри круга
+            itemView.findViewById<View>(R.id.miniNum).setBackgroundColor(theme.numBtnColor)
+            itemView.findViewById<View>(R.id.miniNum2).setBackgroundColor(theme.numBtnColor)
+            itemView.findViewById<View>(R.id.miniOp).setBackgroundColor(theme.opBtnColor)
+            itemView.findViewById<View>(R.id.miniFunc).setBackgroundColor(theme.funcBtnColor)
+
+            // Название
+            val nameView = itemView.findViewById<android.widget.TextView>(R.id.themeName)
+            nameView.text = theme.name
+            nameView.setTextColor(titleColor)
+
+            // Обводка для выбранной темы
+            if (theme.id == currentThemeId) {
+                itemView.findViewById<View>(R.id.circleSelected).visibility = android.view.View.VISIBLE
+            }
+
+            // Клик
+            itemView.setOnClickListener {
+                applyTheme(theme)
+                dialog.dismiss()
+            }
+
+            container.addView(itemView)
+        }
+
+        // Разделяем темы на тёмные и светлые
+        ThemeManager.themes.forEach { theme ->
+            if (theme.isDark) {
+                createThemeSwatch(theme, darkGrid)
+            } else {
+                createThemeSwatch(theme, lightGrid)
+            }
+        }
+        // Обработчик крестика закрытия
+        dialog.findViewById<android.widget.TextView>(R.id.btnCloseDialog)?.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialog.show()
+    }
+
+    private fun darkenColor(color: Int, factor: Float): Int {
+        val r = (Color.red(color) * (1 - factor)).toInt().coerceIn(0, 255)
+        val g = (Color.green(color) * (1 - factor)).toInt().coerceIn(0, 255)
+        val b = (Color.blue(color) * (1 - factor)).toInt().coerceIn(0, 255)
+        return Color.rgb(r, g, b)
     }
 }

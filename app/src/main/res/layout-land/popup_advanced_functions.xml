@@ -4,16 +4,16 @@
     android:layout_width="750dp"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@drawable/popup_bg"
     android:padding="16dp"
     android:elevation="16dp">
 
     <!-- Заголовок панели -->
     <TextView
+        android:id="@+id/tvPopupTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Дополнительные функции"
-        android:textColor="#FFFFFF"
+       
         android:textSize="18sp"
         android:textStyle="bold"
         android:gravity="center"
@@ -28,23 +28,23 @@
 
         <!-- Ряд 1 -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:weightSum="3" android:layout_marginBottom="4dp">
-            <Button android:id="@+id/popupX2" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="22sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="x²" />
-            <Button android:id="@+id/popupX3" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="22sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="x³" />
-            <Button android:id="@+id/popupFact" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="22sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="n!" />
+            <Button android:id="@+id/popupX2" app:backgroundTint="@null" android:textSize="22sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="x²" />
+            <Button android:id="@+id/popupX3" app:backgroundTint="@null" android:textSize="22sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="x³" />
+            <Button android:id="@+id/popupFact" app:backgroundTint="@null" android:textSize="22sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="n!" />
         </LinearLayout>
 
         <!-- Ряд 2 -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:weightSum="3" android:layout_marginBottom="4dp">
-            <Button android:id="@+id/popupSqrt" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="26sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="√" />
-            <Button android:id="@+id/popupSin" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="sin" />
-            <Button android:id="@+id/popupCos" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="cos" />
+            <Button android:id="@+id/popupSqrt" app:backgroundTint="@null" android:textSize="26sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="√" />
+            <Button android:id="@+id/popupSin" app:backgroundTint="@null" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="sin" />
+            <Button android:id="@+id/popupCos" app:backgroundTint="@null" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="cos" />
         </LinearLayout>
 
         <!-- Ряд 3 -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:weightSum="3">
-            <Button android:id="@+id/popupTan" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="tan" />
-            <Button android:id="@+id/popupLog" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="log" />
-            <Button android:id="@+id/popupPi" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="24sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="π" />
+            <Button android:id="@+id/popupTan" app:backgroundTint="@null" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="tan" />
+            <Button android:id="@+id/popupLog" app:backgroundTint="@null" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="log" />
+            <Button android:id="@+id/popupPi" app:backgroundTint="@null" android:textSize="24sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="π" />
         </LinearLayout>
     </LinearLayout>
 
@@ -58,23 +58,23 @@
 
         <!-- Ряд 1 -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:weightSum="3" android:layout_marginBottom="4dp">
-            <Button android:id="@+id/popupAsin" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="18sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="arcsin" />
-            <Button android:id="@+id/popupAcos" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="18sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="arccos" />
-            <Button android:id="@+id/popupAtan" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="18sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="arctan" />
+            <Button android:id="@+id/popupAsin" app:backgroundTint="@null" android:textSize="18sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="arcsin" />
+            <Button android:id="@+id/popupAcos" app:backgroundTint="@null" android:textSize="18sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="arccos" />
+            <Button android:id="@+id/popupAtan" app:backgroundTint="@null" android:textSize="18sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="arctan" />
         </LinearLayout>
 
         <!-- Ряд 2 -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:weightSum="3" android:layout_marginBottom="4dp">
-            <Button android:id="@+id/popupSinh" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="sh" />
-            <Button android:id="@+id/popupCosh" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="ch" />
-            <Button android:id="@+id/popupTanh" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="th" />
+            <Button android:id="@+id/popupSinh" app:backgroundTint="@null" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="sh" />
+            <Button android:id="@+id/popupCosh" app:backgroundTint="@null" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="ch" />
+            <Button android:id="@+id/popupTanh" app:backgroundTint="@null" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="th" />
         </LinearLayout>
 
         <!-- Ряд 3 -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:weightSum="3">
-            <Button android:id="@+id/popupAbs" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="22sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="|x|" />
-            <Button android:id="@+id/popupEx" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="eˣ" />
-            <Button android:id="@+id/popupE" android:background="@drawable/popup_button_bg" app:backgroundTint="@null" android:textColor="#FFFFFF" android:textSize="24sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="e" />
+            <Button android:id="@+id/popupAbs" app:backgroundTint="@null" android:textSize="22sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="|x|" />
+            <Button android:id="@+id/popupEx" app:backgroundTint="@null" android:textSize="20sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="eˣ" />
+            <Button android:id="@+id/popupE" app:backgroundTint="@null" android:textSize="24sp" android:layout_width="0dp" android:layout_height="60dp" android:layout_weight="1" android:layout_margin="2dp" android:paddingLeft="4dp" android:paddingRight="4dp" android:text="e" />
         </LinearLayout>
     </LinearLayout>
 
@@ -89,10 +89,8 @@
 
         <Button
             android:id="@+id/btnPrevPage"
-            android:background="@drawable/popup_button_bg"
             app:backgroundTint="@null"
             android:text="Назад"
-            android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:layout_width="0dp"
             android:layout_height="48dp"
@@ -104,10 +102,8 @@
 
         <Button
             android:id="@+id/btnNextPage"
-            android:background="@drawable/popup_button_bg"
             app:backgroundTint="@null"
             android:text="Далее"
-            android:textColor="#FFFFFF"
             android:textStyle="bold"
             android:textSize="16sp"
             android:layout_width="0dp"

@@ -1,54 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/piDialogRoot"
     android:layout_width="350dp"
     android:layout_height="400dp"
     android:orientation="vertical"
-    android:background="@drawable/popup_bg"
     android:padding="20dp"
     android:elevation="16dp">
 
-    <!-- Заголовок -->
+    <!-- Заголовок (добавили id, убрали жесткий цвет) -->
     <TextView
+        android:id="@+id/tvPiTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Число π"
-        android:textColor="#FF9800"
         android:textSize="24sp"
         android:textStyle="bold"
         android:gravity="center"
-        android:background="@android:color/transparent"
         android:padding="15dp"
         android:layout_marginBottom="15dp" />
 
-    <!-- ScrollView с текстом числа π -->
+    <!-- ScrollView (добавили id, убрали жесткий фон) -->
     <ScrollView
+        android:id="@+id/piScrollView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@drawable/edittext_bg"
         android:padding="12dp"
         android:fillViewport="true">
 
+        <!-- Текст числа π (убрали жесткий цвет) -->
         <TextView
             android:id="@+id/tvPiValue"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFF"
             android:textSize="32sp"
             android:fontFamily="sans-serif-medium"
             android:lineSpacingExtra="4dp"
             android:textIsSelectable="true" />
     </ScrollView>
 
-    <!-- Кнопка копирования -->
+    <!-- Кнопка копирования (убрали жесткий tint и цвет текста) -->
     <Button
         android:id="@+id/btnCopyPi"
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:layout_marginTop="15dp"
-        android:backgroundTint="#FF9800"
         android:text="Копировать"
-        android:textColor="#FFFFFF"
         android:textSize="18sp"
         android:textStyle="bold" />
 
