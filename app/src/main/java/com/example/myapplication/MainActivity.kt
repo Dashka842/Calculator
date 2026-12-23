@@ -232,6 +232,7 @@ class MainActivity : AppCompatActivity() {
                 
                 // Долгое нажатие на log для ln
                 popupView.findViewById<Button>(R.id.popupLog).setOnLongClickListener {
+
                     insertFunction("ln(")
                     advancedPopup?.dismiss()
                     true
@@ -379,6 +380,10 @@ class MainActivity : AppCompatActivity() {
         // Применяем сохраненную тему при запуске
         val savedThemeId = getSharedPreferences("app_prefs", MODE_PRIVATE).getString("selected_theme", "dark_orange") ?: "dark_orange"
         applyTheme(ThemeManager.getThemeById(savedThemeId))
+
+        // Восстанавливаем сохраненное выражение
+        restoreSavedState()
+        updateDisplays()
     }
 
     // ==========================================
@@ -893,9 +898,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (easterEggStep == 0 && state.expression.isNotEmpty()) {
-            onClearClick()
-        }
+
     }
 
     // === ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ===
@@ -1369,5 +1372,33 @@ class MainActivity : AppCompatActivity() {
         val g = (Color.green(color) * (1 - factor)).toInt().coerceIn(0, 255)
         val b = (Color.blue(color) * (1 - factor)).toInt().coerceIn(0, 255)
         return Color.rgb(r, g, b)
+    }
+
+    // === СОХРАНЕНИЕ И ВОССТАНОВЛЕНИЕ ВЫРАЖЕНИЯ ===
+    override fun onPause() {
+        super.onPause()
+        // Сохраняем выражение при выходе из приложения
+        val prefs = getSharedPreferences("calc_state", MODE_PRIVATE)
+        prefs.edit()
+            .putString("expression", state.expression)
+            .putString("lastExpression", state.lastExpression)
+            .putString("lastAnswer", state.lastAnswer)
+            .putBoolean("isResultShown", state.isResultShown)
+            .apply()
+    }
+
+    private fun restoreSavedState() {
+        // Восстанавливаем выражение при запуске
+        val prefs = getSharedPreferences("calc_state", MODE_PRIVATE)
+        val savedExpression = prefs.getString("expression", "") ?: ""
+
+        if (savedExpression.isNotEmpty()) {
+            state.setExpression(savedExpression)
+            state.setLastExpression(prefs.getString("lastExpression", "") ?: "")
+            state.setLastAnswer(prefs.getString("lastAnswer", "") ?: "")
+            if (prefs.getBoolean("isResultShown", false)) {
+                state.setResultShown(true)
+            }
+        }
     }
 }

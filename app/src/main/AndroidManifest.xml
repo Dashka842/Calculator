@@ -12,25 +12,18 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Calculator">
 
-        <!-- Splash Activity - ТОЛЬКО ПОРТРЕТНЫЙ -->
+        <!-- MainActivity - ТЕПЕРЬ СТАРТОВАЯ -->
         <activity
-            android:name=".SplashActivity"
+            android:name=".MainActivity"
             android:exported="true"
-            android:screenOrientation="portrait"
-            android:theme="@style/Theme.Splash">
+            android:theme="@style/Theme.Calculator">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- MainActivity - ПОДДЕРЖИВАЕТ ПОВОРОТ (убрали screenOrientation) -->
-        <activity
-            android:name=".MainActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Calculator" />
-        <activity
+         <activity
             android:name=".EasterEggActivity"
             android:exported="false"
             android:theme="@style/Theme.AppCompat.NoActionBar" />
